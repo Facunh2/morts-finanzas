@@ -22,7 +22,7 @@ jobs:
           # Llave pública (la misma que usa la app en el celular).
           KEY: sb_publishable_mudRqcia0tLtQLrXb7YWjQ_IiuUTfAH
         # Si falla (por ejemplo, base pausada), GitHub avisa por mail.
-        run: curl -fsS --retry 4 --retry-delay 30 --retry-all-errors --max-time 60 "$URL/rest/v1/movimientos?select=id&limit=1" -H "apikey: $KEY"
+        run: curl -fsS --retry 4 --retry-delay 30 --retry-all-errors --max-time 60 "$URL/rest/v1/movimientos?select=id&limit=1" -H "apikey:$KEY"
 
       # GitHub apaga las tareas programadas tras 60 días sin cambios en el repo.
       - name: Mantener encendida esta tarea
