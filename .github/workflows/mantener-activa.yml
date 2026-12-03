@@ -1,0 +1,32 @@
+# Supabase pausa los proyectos gratis tras 7 días casi sin uso.
+# Esta tarea consulta la base dos veces por día para que no pase. No lee ningún dato:
+# sin sesión iniciada, las reglas de la base devuelven una lista vacía.
+name: Mantener activa la base
+
+on:
+  schedule:
+    - cron: '17 11 * * *'
+    - cron: '43 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar la base
+        env:
+          URL: https://hyumushbvzvfpsgaqlqn.supabase.co
+          # Llave pública (la misma que usa la app en el celular).
+          KEY: sb_publishable_mudRqcia0tLtQLrXb7YWjQ_IiuUTfAH
+        # Si falla (por ejemplo, base pausada), GitHub avisa por mail.
+        run: curl -fsS --retry 4 --retry-delay 30 --retry-all-errors --max-time 60 "$URL/rest/v1/movimientos?select=id&limit=1" -H "apikey: $KEY"
+
+      # GitHub apaga las tareas programadas tras 60 días sin cambios en el repo.
+      - name: Mantener encendida esta tarea
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/mantener-activa.yml/enable"
